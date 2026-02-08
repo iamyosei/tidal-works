@@ -1,0 +1,132 @@
+setcps(130/60/4)
+
+d4
+  $ every 4 (# silence)
+  $ stut' 2 (3/16) ((|* gain 0.9).(|> pan (1)))
+  $ stut' 8 (3/8) ((|* gain 0.8).(|> pan (0)))
+  -- $ every 32 (slow 4 .density "<1 2 4 8 16 32 64 128>".(# pan rand))
+  -- $ every 1 (# n (choose [4,5]))
+  $ jux ((iter 2).(rev)) $ loopAt 4 $ striate 8 $ s "chricut" # n "<4,5>"
+  # gain 0.9
+
+d2
+  $ slow 5
+  $ chop 20
+  $ s "carnitas"
+  # speed 0.7 
+  # pan (segment 20 tri)
+  # gain (segment 20 $ range 0.5 1.3 tri)           -- 小さく→大きく
+  # lpf (segment 20 $ range 1000 2000 tri)         -- こもる→クリア
+  # room (segment 20 $ range 0.7 0.04 tri)         -- 残響多→少
+  # dry (segment 20 $ range 0.3 1 tri)
+  # gain 0.3
+  # silence
+  
+
+d3
+  $ whenmod 6 3 (
+      const $ slow 2
+            $ euclid 5 8 (
+              s "kintokifrost:18"
+              # begin 0.14
+              # end 0.7
+              # legato 1
+              # speed 0.8
+              # room 0.7 # dry 0.9
+              # gain 1.2
+            -- # pan (range 0.0 1.0 rand)
+  ))
+  $ silence
+
+d5
+  $ slow 4 $ s "birds" # n (irand 9)
+  # room (range 0 1 rand) # sz (range 0 1 rand)
+  # pan (range 0 1 rand) 
+  # gain (choose [0.6,0.8,1.0,1.1])
+
+d6
+  $ every 4 (# silence)
+  $ struct "{f f f t f f f [t t]}%4" $ s "909"
+  # room 0.7
+  # gain 1
+
+d7
+  $ whenmod 8 2 (
+    const $ slow 2
+          $ chop 32
+          $ s "kintokifrost"
+          # pan (segment 32 saw)
+          # gain (segment 32 $ range 0.3 1.3 saw)           -- 小さく→大きく
+          # lpf (segment 32 $ range 200 8000 saw)         -- こもる→クリア
+          # room (segment 32 $ range 0.5 0.04 saw)         -- 残響多→少
+          # dry (segment 32 $ range 0.5 1 saw)
+    )
+  $ silence
+
+d1 
+  $ degradeBy 0
+  -- $ jux ((rev).(# speed (-4)).(# pan (range 0.2 0.7 sine))) 
+  $ jux rev
+  $ slow 2
+  $ off (1/1.618) (|+ n 12) 
+  $ n (arp "<up ionian>" "<0'maj7 2'min7>")
+  -- $ n (arp "<dorian phyrigian>" "<0'maj7 2'min7>")
+  # s "moog"
+  # gain 0.73
+  # speed (-1) 
+  # sustain 3
+  # release 12
+  # room 0.6 # sz 0.5 # dry 0.8
+  # lpf 3000
+  # pan (range 0.7 0.3 $ slow 1.618 sine)
+  |+ n (-12)
+
+d1 
+  $ degradeBy 0.7
+  $ density 1.5
+  $ jux ((rev).(# speed (-4)).(# pan (range 0.2 0.7 sine))) 
+  -- $ jux rev
+  $ slow 2
+  $ off (1/1.618) (|+ n 12) 
+  $ n (arp "<dorian phyrigian>" "<0'maj7 2'min7>")
+  # s "moog"
+  # gain 0.8
+  # speed (-1) 
+  # sustain 3
+  # release 12 
+  # room 0.6 # sz 0.5 # dry 0.8
+  # lpf 3000
+  # pan (range 0.7 0.3 $ slow 1.618 sine)
+  |+ n (-12)
+
+d12 
+  -- $ degrade By 0.5
+  $ jux ((rev).(# speed (-3)).(# pan (range 0.1 0.9 sine))) 
+  $ slow (2 * 1.618)  -- ≈ 3.236
+  $ off (1/1.618) (|+ n 12) 
+  $ n (arp "down" "<0'maj7 2'min7>")  -- 逆方向アルペジオ
+  # s "moog"
+  # gain 0.8
+  # sustain (3 * 1.618)
+  # room 0.7 # sz 0.7 # dry 0.7
+  # lpf 1200  -- より暗い
+  # pan (range 0.2 0.8 $ slow 1.618 sine)
+  # ga
+  |+ n (-36)  -- オクターブ下
+
+d11 
+  $ jux ((rev).(# speed (-1))) 
+  $ slow (2 * 2.618)  -- ≈ 5.236
+  $ off (1/2.618) (|+ n 7)  -- φ²オフセット
+  $ n (arp "converge" "<0'maj7 2'min7>")
+  # s "moog"
+  # gain 0.8
+  # sustain (3 * 2.618)
+  # room 0.8 # sz 0.9 # dry 0.5
+  # lpf 400
+  # shape 0.4
+  # coarse 2 
+  # pan (range 0.1 0.9 $ slow 2.618 sine)
+  |+ n (-48)  -- 2オクターブ下
+
+d1 $ so

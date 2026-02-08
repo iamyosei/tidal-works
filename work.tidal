@@ -1,0 +1,40 @@
+bpm = 160
+
+setcps(bpm / 60 / 4)
+
+am1 = note "[~~ e ~~ f ~~] [c6 ~~ f ~~ e ~]"
+
+d1
+  $ slow 2
+  $ every 3 rev
+  $ stack [cat [am1]] # sound "rave"
+  # gain 1.5
+
+
+d2 $ stack [n "4(5,16)", n (run 8), n "8(3,8)"]
+   # sound "hardcore"
+   # gain 2.5
+
+
+d4  $ slow 2 $ n "3"
+    # sound "jungbass"
+    # gain 2
+    # legato 4
+    # speed 0.8
+
+
+
+d2 $ stack [n (run 8), n "4(5,16)", n "8(3,8)"]
+   # sound "hardcore"
+   # gain 2.5
+
+
+
+d2 $ stack [n (run 8), n "0*2!4" , n "3(5,16)" ]
+   # sound "voodoo"
+  # gain 1.5
+
+
+hush
+
+panic

@@ -1,0 +1,228 @@
+-- カスタムパラメータを定義
+let attack = pF "attack"
+    release = pF "release"
+    detune = pF "detune"
+    cutoffMod = pF "cutoffMod"
+    modRate = pF "modRate"
+    spread = pF "spread"
+    voices = pF "voices"
+    pitch1 = pF "pitch1"
+    cutoff = pF "cutoff"
+    resonance = pF "resonance"
+    wobble = pF "wobble"
+    filterMod = pF "filterMod"
+    warmth = pF "warmth"
+    subGain = pF "subGain"
+    filterEnv = pF "filterEnv"
+    distortion = pF "distortion"
+    vibrato = pF "vibrato"
+    speedx  = "1.0 0.7 0.2 1.0    1.0 0.8 1.0 1.6   1.0 1.0 1.7 1.0   0.8 0.9 1.0 1.3"
+    delayx  = "0.0 0.0 0.0 0.0    0.0 0.0 0.8 0.7   0.8 0.0 0.0 0.9   0.0 0.0 0.8 0.8"
+    delaytx = "0.0 0.0 0.0 0.0    0.0 0.0 0.0 0.0   0.0 0.0 0.0 0.0   0.0 0.0 0.0 0.0"
+    gainx   = "1.3 0.0 0.0 1.0    0.0 1.0 1.0 1.0   0.0 1.0 0.0 0.0   0.0 0.7 0.9 0.7"
+    gainx2  = "1.0 0.0 0.0 1.0    0.0 1.0 1.0 1.0   0.0 1.0 1.0 1.0   0.0 0.4 1.0 0.7"
+    roomx   = "0.5 0.0 0.0 0.0    0.0 0.0 0.8 0.0   0.8 0.0 0.0 0.0   0.0 0.0 0.8 0.8"
+    szx     = "0.7 0.0 0.0 0.0    0.0 0.0 0.1 0.0   0.8 0.0 0.0 0.0   0.0 0.6 0.8 0.8"
+    lpfx    = "100 1000 20000 _   500 20000 2000 ~    5000 _ 200 _   20000 2000 2000 20000"
+    nx      = "5 1 2 3    5 3 4 1   0 1 0 5   1 7 0 4"
+    nx2     = "0 0 0 0    0 1 0 1   1 0 1 1   1 1 1 0"
+    nxdnb   = "[1|7] [2|1] 6 [5|2|5] [3|1] 7 2 <9 3>"
+    coarsex = "16 3 16 32    2 2 64 64    2 16 12 16    2 128 32 64"
+    hpffx   = ((# hpf (range 200 2000 sine)).(# hpq 0.4))
+    lpffx   = ((# lpf (slow 8 $ rangex 300 20000 saw)).(# lpq 0.3))
+    panfx   = (# pan (fast 4 $ range 0 1 square))
+    juxfx   = jux (choose[0.125,0.25] ~>)
+    delayfx = (within (0.5, 1) ((# delayfb 0.95).(# delayt 0.065)))
+    speedfx = (# speed "2 0.5")
+    revfx   = (# room (slow 4 $ range 0.2 0.9 saw))
+
+-- アンビエントパッド
+let apad1 = d1 $ slow 4 $ s "AmbMoog" 
+                # note "0 5 7 12"
+                # octave 3
+                # attack 0.5
+                # release 8
+                # amp 0.4
+                # pitch1 2
+                # spread 1
+                # voices 5
+                # room 0.4 # size 0.8
+
+let mainPC = d2 $ s "AmbMoog"
+                # n "1"
+                >| speed "[5 8]*2 [[4 9*3]*2 6]/2 [7 12]*2 3*3"
+                # octave "7 2 3 6"
+                # spread 1.4
+                # coarse 1.3
+                # pitch1 1.1
+                # amp 1.6
+                # room 0.07 # sz 0.15
+                # hpf 2000
+
+-- ゆっくり変化するドローン
+let droneP = d3 $ slow 8 $ s "AmbMoog"
+                # note "<3 8 -2> <0 -5 3> <9 4 1> <6 6 -2>"
+                # attack 2
+                # release 8
+                # cutoffMod 0.5
+                # modRate 0.2
+                # amp 0.3
+                # pitch1 (slow 16 $ range 1 8 sine)
+                # room 0.7 # size 0.6
+
+-- 温かいパッド
+let warnP = d4 $ slow 2 $ s "BoCPad"
+                # note "5"
+                # release 3
+                # cutoff 1000
+                # resonance 1.6
+                # wobble 0.7
+                # warmth 0.8
+                # room 0.5 # size 0.7
+
+let mainP = d5 $ every 1 ((# delay delayx).(|* delayt(3/10)).(# lock 1))
+              $ "BoCBass"
+              # n "3"
+              >| sustain "0.3 [[0.2 0.5] 1] [0.6 0.5] 0.8"
+              # octave "1 0 3 6"
+              # pan (rand)
+              # attack 0.7
+              # release 1.15
+              # resonance 0.7
+              # coarse 0.7
+              # wobble 0.5
+              # warmth 0.6
+              # decay 0.7
+              # lpf 1500
+              # amp 0.4
+
+let bass = d6 $ slow 4 $ s "BoCBass"
+              # note "0 5"
+              # octave 3
+              # legato 2
+              # cutoff 800
+              # subGain 0.3
+              # filterEnv 0.8
+              # distortion 0.6
+              # decay 0.8
+              # gain 0.5
+              # wobble 0.7
+
+
+ let rpc1 = d7
+              $ sometimesBy 0.2 juxfx
+              $ sometimesBy 0.1 speedfx
+              $ every 1 ((# speed speedx).(|* gain gainx).(# n nx))
+              $ every 2 ((# delay delayx).(|* delayt(3/16)).(# lock 1))
+              $ every 4 (# octave (choose[3,4,5,6,7,8]))
+              $ every 3 ((#s "ade").(# release 1.2).(# cut 1))
+              $ s "[can*16]" # cut 2
+              # shape 0.8
+              # coarse 0.75
+              # room roomx # sz 0.05
+              |* gain 0.7
+
+ let rpc2 = d8
+              $ sometimesBy 0.25 juxfx
+              $ every 1 ((# speed speedx).(|* n nx2))
+              $ whenmod 32 24 (# n (irand 6)).(|* gain gainx)
+              $ s "[coins*16, bin(3,9,2)]"
+              # shape 0.4
+              # coarse 1.7
+              # cut 1 
+              # wobble 0.3
+              # resonance 0.4
+              |* gain 0.8
+
+
+let kick = d9
+            -- $ rev
+            $ s "909!4"
+            # shape 0.6
+            # gain 1
+            # lpf 2000
+            # room 0.15 # sz 0.1
+
+
+let dnb1 = d10 $ sometimesBy 0.25 (jux (choose [0.125, 0.5] ~>))
+               $ degradeBy 0.4
+               $ every 1 (# n nxdnb)
+                $ every 2 ((#speed speedx).(|* gain gainx))
+                $ s "[amencutup*16]" # cut 1
+                # lpf 5800
+                # hpf 400
+                # room 0.5
+                # sz 0.8
+                # gain 1.2
+
+acc = (|+| accelerate "0 0 0 ~ 2")
+spe = (# speed ((range 0.5 3 sine) * (slow 4 saw)))
+
+let dnb2 = d11 $ loopAt 2
+                $ sometimes rev
+                $ sometimesBy 0.3 (striate 2)
+                $ sometimesBy 0.2 (linger "0.25 0.5")
+                $ every 3 acc
+                $ every 5 spe
+                $ splice 8 "0 1 1 2 4 [1|7] [~|5|5|5] 6"
+                $ s "breaks157" # cut 1
+
+let oh = d12 $ struct (every 4 (const "~ t ~ t ~ t ~ [t t]") "~ t ~ t ~ t ~ t")
+          $ s "808oh"
+          # n 0
+          # cut 1
+          # shape 0.7
+          # room 0.4 # size 0.3
+
+unmuteAll
+
+-- apad   1
+-- mainPC 2
+-- droneP 3
+-- warnP  4
+-- mainP  5
+-- bass   6
+-- rpc1   7
+-- rpc2   8
+-- kick   9
+-- dnb1   10
+-- dnb2   11
+-- oh     12
+
+mainPC
+
+do
+  bass
+  rpc2
+
+do
+  kick
+
+do
+  droneP
+  warnP
+  apad1
+
+mapM_ mute [1,3,4,5]
+
+mapM_ mute [9]
+
+do
+  mute 8
+  mapM_ unmute [1,5,9]
+  rpc1
+  mainP
+
+oh
+
+mute 7
+
+mapM_ mute [1,3,4,5,6,7,8,10,11, 12]
+
+hush 
+
+unmuteAll
+
+resetCycles
+
+mapM_ mute [1,3,4]

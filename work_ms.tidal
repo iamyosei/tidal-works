@@ -1,0 +1,30 @@
+d2 $ s "tidalControl*16" # oscWave 2 # noiseAmp 0.9 # oscFreq 100 # lfoRate 0.3
+
+d1 $ s "vco*4" # freq 440
+
+
+d1 $ stack [
+    s "vco" # freq 200,
+    s "tidalControl" # cutoff
+   (slow 2 $ range 300 1000
+  sine) # res 0.6 # lfoRate 0.7
+  ]
+
+
+
+d1 $ s "modular*16"
+    # freq "550"
+    # oscWave 3
+    # cutoff "90!3 600 190 0!2 350!2 ~ 400 ~ 300!2 ~ 140!3 200"
+    # cutoffMod 400
+    # resonance 0.4
+    # decay 0.4
+    # lfoTarget 1
+    # lfoDepth 1000
+    # lfoRate 5
+    # sahDensity 60
+    # gain 2
+
+
+
+hush

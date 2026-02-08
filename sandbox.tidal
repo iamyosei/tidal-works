@@ -1,0 +1,90 @@
+bpm = 140
+
+setcps(bpm / 60 / 4)
+
+let mbeat pattern sample = struct pattern $ s sample
+    cpp = "[0 0 1 0] [1 0 0 0] [1 0 0 1] [0 0 1 0]"
+    kcp = "{1!4}%4"
+    snp = "{1}%16"
+    badbd = gain 1.5 # delay 0.2 # delayt 0.02 # delayfb 0.3 # dry 0.5 # room 0.2 # sz 0.2 # shape 0.6 # lpf 150
+
+
+
+d1 $ mbeat "{0 1}%8" "hardcore:7" 
+# sustain 0.7
+# hpf 150
+# delay 0.15
+# delayt 0.01
+# delayfb 0.01
+# dry 0.6
+# room 0.06
+# sz 0.8
+# shape 0.5
+# silence
+
+d2 $ mbeat kcp "909" 
+# delay 0.2
+# delayt 0.02
+# delayfb 0.1
+# dry 0.6
+# room 0.3
+# sz 0.2
+# shape 0.87
+# lpf 150
+# silence
+
+
+d3 $ mbeat "1/4" "rave:12"
+# room 0.8
+# delay 0.3
+# delayt 0.15
+# delayfb 0.8 
+# shape 0.3
+# sustain 1.7
+# gain 0.8
+# speed 0.9
+# legato 2
+# lpf 700
+# orbit 2
+# silence
+
+
+d5 $ mbeat "[0 0 1 0] [0 0 1 1*2] [0 1 0 1] [0 0 0 0]" "rs"
+   # delay 0.15
+   # delayt 0.05
+   # delayfb 0.1
+   # shape 0.4
+   # sz 0.5
+   # room 0.2
+   # speed 0.7
+   # sustain 0.5
+   # gain 0.7
+   # silence
+
+
+d6 $ up (scale "phrygian" "~ ~ 2*2 5 ~ 6 2 ~")
+  # s "notes"
+  # legato 2
+  # gain 0.75
+  # shape 0.6
+  # room 0.6
+  # speed 0.5
+  # sz 0.8
+  # hpf 500
+
+d7 $ note "a2 a2 a2 a2" 
+  # s "superpwm"
+  # speed (slow 3 $ perlin+ 0.5)
+  # voice 0
+  # lpf 200
+  # gain 1.3
+
+d8 $ s (fmap (["dork2", "coins", "tabla2"]!!)
+       $ markovPat 16 0 [
+           [0.1,  0.7, 0.2],
+           [0.15, 0.1, 0.8],
+           [0.5,  0.3, 0.4]
+         ] )
+  #silence
+
+panic
